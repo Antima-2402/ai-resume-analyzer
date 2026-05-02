@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>AI Resume Analyzer</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+
+        body{
+            margin:0;
+            padding:0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg,#6a11cb,#2575fc);
+            min-height:100vh;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+            transition:0.3s;
+        }
+
+        /* DARK MODE */
+
+        .dark-mode{
+
+            background:#121212 !important;
+            color:white !important;
+        }
+
+        .dark-mode .container{
+
+            background:#1e1e1e;
+            color:white;
+        }
+
+        .dark-mode .result{
+
+            background:#2b2b2b;
+            color:white;
+        }
+
+        .dark-mode textarea,
+        .dark-mode input{
+
+            background:#333;
+            color:white;
+            border:1px solid #555;
+        }
+
+        .dark-mode .subtitle{
+
+            color:#ccc;
+        }
+
+        /* NAVBAR */
+
+        .navbar{
+
+            position:absolute;
+            top:20px;
+            right:30px;
+            display:flex;
+            align-items:center;
+            gap:15px;
+        }
+
+        .navbar a{
+
+            text-decoration:none;
+            color:white;
+            font-size:18px;
+            font-weight:bold;
+        }
+
+        .navbar a:hover{
+
+            color:yellow;
+        }
+
+        #darkBtn{
+
+            background:black;
+            color:white;
+            border:none;
+            padding:10px 15px;
+            border-radius:10px;
+            cursor:pointer;
+            font-size:14px;
+        }
+
+        /* MAIN CONTAINER */
+
+        .container{
+
+            background:white;
+            padding:40px;
+            border-radius:20px;
+            width:550px;
+            text-align:center;
+            box-shadow:0px 5px 20px rgba(0,0,0,0.3);
+        }
+
+        h1{
+
+            color:#2575fc;
+        }
+
+        .subtitle{
+
+            color:gray;
+            margin-bottom:25px;
+        }
+
+        input, textarea{
+
+            margin:20px 0;
+            width:90%;
+            padding:12px;
+            border-radius:10px;
+            border:1px solid #ccc;
+        }
+
+        button{
+
+            background:#2575fc;
+            color:white;
+            border:none;
+            padding:12px 25px;
+            border-radius:10px;
+            cursor:pointer;
+            font-size:16px;
+            transition:0.3s;
+        }
+
+        button:hover{
+
+            background:#6a11cb;
+            transform:scale(1.05);
+        }
+
+        .cards{
+
+            display:flex;
+            flex-direction:column;
+            gap:15px;
+            margin-top:20px;
+        }
+
+        .result{
+
+            background:#f8f9ff;
+            padding:20px;
+            border-radius:15px;
+            text-align:left;
+            border-left:6px solid #2575fc;
+            transition:0.3s;
+        }
+
+        .result:hover{
+
+            transform:scale(1.02);
+            box-shadow:0px 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .result h3{
+
+            margin-top:0;
+            color:#2575fc;
+        }
+
+        .skill{
+
+            color:limegreen;
+            font-weight:bold;
+        }
+
+        .missing{
+
+            color:#ff4d4d;
+            font-weight:bold;
+        }
+
+        .progress-container{
+
+            width:100%;
+            background:#ddd;
+            border-radius:20px;
+            overflow:hidden;
+            margin-top:15px;
+        }
+
+        .progress-bar{
+
+            background:#2575fc;
+            color:white;
+            padding:10px;
+            text-align:center;
+            font-weight:bold;
+        }
+
+        .chart-box{
+
+            text-align:center;
+        }
+
+        canvas{
+
+            margin-top:20px;
+            width:250px !important;
+            height:250px !important;
+            display:block;
+            margin-left:auto;
+            margin-right:auto;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+
+<div class="navbar">
+
+    <a href="/">Home</a>
+
+    <a href="/login">Login</a>
+
+    <a href="/signup">Signup</a>
+
+    <!-- DARK MODE BUTTON -->
+
+    <button onclick="toggleMode()" id="darkBtn">
+
+        🌙 Dark Mode
+
+    </button>
+
+</div>
+
+<!-- MAIN CONTAINER -->
+
+<div class="container">
+
+    <h1>🤖 AI Resume Analyzer</h1>
+
+    <p class="subtitle">
+        Smart ATS Resume Screening System
+    </p>
+
+    <!-- FORM -->
+
+    <form method="POST" enctype="multipart/form-data">
+
+        <input type="file" name="resume" required>
+
+        <!-- JOB DESCRIPTION -->
+
+        <textarea name="job_description"
+                  rows="6"
+                  placeholder="Paste Job Description Here..."
+                  required></textarea>
+
+        <!-- CUSTOM SKILLS -->
+
+        <textarea name="custom_skills"
+                  rows="3"
+                  placeholder="Enter Custom Skills (Example: React, AWS, Docker)">
+        </textarea>
+
+        <button type="submit">
+            🚀 Analyze Resume
+        </button>
+
+    </form>
+
+    {% if result %}
+
+    <div class="cards">
+
+        <!-- SCORE -->
+
+        <div class="result">
+
+            <h2>Resume Match Score: {{ result }}</h2>
+
+            <div class="progress-container">
+
+                <div class="progress-bar"
+                     style="width: {{ result.split('/')[0] }}%;">
+
+                    {{ result }}
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- MATCHING SKILLS -->
+
+        <div class="result">
+
+            <h3>✅ Matching Skills</h3>
+
+            {% for skill in skills %}
+
+                <p class="skill">{{ skill }}</p>
+
+            {% endfor %}
+
+        </div>
+
+        <!-- MISSING SKILLS -->
+
+        <div class="result">
+
+            <h3>❌ Missing Skills</h3>
+
+            {% for skill in missing %}
+
+                <p class="missing">{{ skill }}</p>
+
+            {% endfor %}
+
+        </div>
+
+        <!-- SUGGESTION -->
+
+        <div class="result">
+
+            <h3>💡 AI Suggestion</h3>
+
+            <p>{{ suggestion }}</p>
+
+        </div>
+
+        <!-- RECOMMENDATIONS -->
+
+        <div class="result">
+
+            <h3>📚 Recommended Improvements</h3>
+
+            {% for rec in recommendations %}
+
+                <p>✅ {{ rec }}</p>
+
+            {% endfor %}
+
+        </div>
+
+        <!-- CHART -->
+
+        <div class="result chart-box">
+
+            <h3>📊 Skills Chart</h3>
+
+            <canvas id="skillChart"></canvas>
+
+        </div>
+
+        <!-- DOWNLOAD REPORT -->
+
+        <div class="result">
+
+            <a href="/download_report">
+
+                <button>
+
+                    📄 Download Report
+
+                </button>
+
+            </a>
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+<!-- CHART JS -->
+
+<script>
+
+    const foundSkills = {{ skills|length if skills else 0 }};
+
+    const missingSkills = {{ missing|length if missing else 0 }};
+
+    const ctx = document.getElementById('skillChart');
+
+    if(ctx){
+
+        new Chart(ctx, {
+
+            type: 'pie',
+
+            data: {
+
+                labels: ['Matching Skills', 'Missing Skills'],
+
+                datasets: [{
+
+                    data: [foundSkills, missingSkills],
+
+                    backgroundColor: [
+
+                        '#2575fc',
+                        '#ff4d4d'
+
+                    ]
+
+                }]
+
+            }
+
+        });
+
+    }
+
+    // DARK MODE
+
+    function toggleMode(){
+
+        document.body.classList.toggle("dark-mode");
+
+    }
+
+</script>
+
+</body>
+</html>
